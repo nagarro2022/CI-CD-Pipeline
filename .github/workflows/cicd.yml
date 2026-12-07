@@ -94,6 +94,7 @@ jobs:
 
       # Scan Git repository for secrets
       - name: Gitleaks Code Scan
+        if: always()
         run: |
           gitleaks detect \
             --source . \
