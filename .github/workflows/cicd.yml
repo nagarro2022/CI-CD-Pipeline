@@ -69,37 +69,32 @@ jobs:
       # Scan application dependencies, secrets and configurations
       - name: Trivy Filesystem Scan
         id: trivy
-        continue-on-error: true
         run: |
           trivy fs \
             --scanners vuln,secret,misconfig \
             --severity HIGH,CRITICAL \
-            --exit-code 1 \
             --format json \
             --output fs-report.json \
             .
 
-      # Install Go for Gitleaks
-      - name: Set up Go
+      # Install Gitleaks
+      - name: Install Gitleaks
         uses: actions/setup-go@v5
         with:
           go-version: '1.24'
 
-      # Install Gitleaks
-      - name: Install Gitleaks
+      - name: Install Gitleaks Binary
         run: |
-          go install github.com/gitleaks/gitleaks/v8@latest
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          go install github.com/zricethezav/gitleaks/v8@latest
+          echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
 
       # Scan Git repository for secrets
       - name: Gitleaks Code Scan
         id: gitleaks
-        continue-on-error: true
         run: |
           gitleaks git \
             --report-format json \
             --report-path gitleaks-report.json \
-            --exit-code 1 \
             .
 
       # Upload security reports even when scans fail
