@@ -5,9 +5,12 @@ on:
   push:
     branches: ["main"]
 
+permissions:
+  contents: read
+
 jobs:
 
-  # STAGE 1: COMPILE
+  # STAGE 1: COMPILE AND PREPARE MAVEN CACHE
   compile:
     name: Compile Application
     runs-on: ubuntu-latest
@@ -22,6 +25,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: maven
+
+      # Download project dependencies and Maven plugin dependencies
+      - name: Prepare Maven Dependencies
+        run: mvn -B -ntp dependency:go-offline dependency:resolve-plugins
 
       - name: Build with Maven
         run: mvn -B -ntp clean compile
@@ -39,18 +46,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: maven
-
-      # Resolve Maven dependencies to avoid repeated remote requests
-      - name: Resolve Maven Dependencies
-        run: mvn -B -ntp dependency:resolve
-
-      # Install Trivy using modern GPG keyring
       - name: Install Trivy
         run: |
           sudo apt-get update
@@ -59,48 +54,55 @@ jobs:
           sudo mkdir -p -m 755 /etc/apt/keyrings
 
           wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | \
-          sudo gpg --dearmor --yes -o /etc/apt/keyrings/trivy.gpg
+            sudo gpg --dearmor --yes -o /etc/apt/keyrings/trivy.gpg
 
           sudo chmod 644 /etc/apt/keyrings/trivy.gpg
 
           echo "deb [signed-by=/etc/apt/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | \
-          sudo tee /etc/apt/sources.list.d/trivy.list
+            sudo tee /etc/apt/sources.list.d/trivy.list
 
           sudo apt-get update
           sudo apt-get install -y trivy
 
-      # Scan source code and dependencies
+          trivy --version
+
+      # Scan application dependencies, secrets and configurations
       - name: Trivy Filesystem Scan
+        id: trivy
+        continue-on-error: true
         run: |
           trivy fs \
             --scanners vuln,secret,misconfig \
             --severity HIGH,CRITICAL \
+            --exit-code 1 \
             --format json \
             --output fs-report.json \
             .
 
-      # Install Gitleaks
-      - name: Install Gitleaks
+      # Install Go for Gitleaks
+      - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.24'
 
-      - name: Install Gitleaks Binary
+      # Install Gitleaks
+      - name: Install Gitleaks
         run: |
-          go install github.com/zricethezav/gitleaks/v8@latest
-          echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+          go install github.com/gitleaks/gitleaks/v8@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       # Scan Git repository for secrets
       - name: Gitleaks Code Scan
-        if: always()
+        id: gitleaks
+        continue-on-error: true
         run: |
-          gitleaks detect \
-            --source . \
+          gitleaks git \
             --report-format json \
             --report-path gitleaks-report.json \
-            --exit-code 1
+            --exit-code 1 \
+            .
 
-      # Upload security reports
+      # Upload security reports even when scans fail
       - name: Upload Security Reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -111,6 +113,18 @@ jobs:
             gitleaks-report.json
           if-no-files-found: warn
           retention-days: 7
+
+      # Fail the job if either security scan fails
+      - name: Security Gate
+        if: always()
+        run: |
+          if [[ "${{ steps.trivy.outcome }}" == "failure" || \
+                "${{ steps.gitleaks.outcome }}" == "failure" ]]; then
+            echo "Security checks failed. Please review the reports."
+            exit 1
+          fi
+
+          echo "All security checks passed."
 
 
   # STAGE 3: UNIT TESTING
