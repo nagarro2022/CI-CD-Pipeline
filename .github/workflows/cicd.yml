@@ -65,6 +65,11 @@ jobs:
           sudo apt-get install -y trivy
 
           trivy --version
+          
+      - name: Resolve Maven Dependencies
+        run: |
+             mvn -B -ntp dependency:resolve
+             mvn -B -ntp help:effective-pom -Doutput=effective-pom.xml
 
       # Scan application dependencies, secrets and configurations
       - name: Trivy Filesystem Scan
@@ -87,6 +92,11 @@ jobs:
         run: |
           go install github.com/zricethezav/gitleaks/v8@latest
           echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+
+      # - name: Resolve Maven Dependencies
+      #  run: |
+      #      mvn -B -ntp dependency:resolve
+      #      mvn -B -ntp help:effective-pom -Doutput=effective-pom.xml
 
       # Scan Git repository for secrets
       - name: Gitleaks Code Scan
