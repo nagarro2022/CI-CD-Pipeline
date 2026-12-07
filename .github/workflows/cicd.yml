@@ -13,7 +13,7 @@ jobs:
   # STAGE 1: COMPILE AND PREPARE MAVEN CACHE
   compile:
     name: Compile Application
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
       - name: Checkout Source Code
@@ -37,7 +37,7 @@ jobs:
   # STAGE 2: SECURITY SCAN
   security-check:
     name: Security Scan
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: compile
 
     steps:
@@ -135,7 +135,7 @@ jobs:
   # STAGE 3: UNIT TESTING
   test:
     name: Unit Testing
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: security-check
 
     steps:
