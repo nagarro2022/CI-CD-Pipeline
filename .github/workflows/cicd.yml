@@ -95,10 +95,10 @@ jobs:
       - name: Gitleaks Code Scan
         id: gitleaks
         run: |
-          gitleaks git \
+          gitleaks detect \
+            --source . \
             --report-format json \
             --report-path gitleaks-report.json \
-            .
 
       # Upload security reports even when scans fail
       - name: Upload Security Reports
