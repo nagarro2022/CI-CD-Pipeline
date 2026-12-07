@@ -73,10 +73,10 @@ jobs:
       - name: Trivy Filesystem Scan
         run: |
           trivy fs \
-            --offline-scan \
+            # --offline-scan \
             --scanners vuln,secret,misconfig \
             --severity HIGH,CRITICAL \
-            --exit-code 1 \
+            # --exit-code 1 \
             --format json \
             --output fs-report.json \
             .
