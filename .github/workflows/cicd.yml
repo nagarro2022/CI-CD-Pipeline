@@ -47,6 +47,9 @@ jobs:
 
         trivy --version
 
+    - name: Resolve Maven dependencies
+      run: mvn dependency:go-offline
+
     - name: Trivy FS Scan
       run: trivy fs --format table -o fs-report.json .
 
