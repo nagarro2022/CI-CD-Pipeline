@@ -83,15 +83,8 @@ jobs:
             .
 
       # Install Gitleaks
-      - name: Install Gitleaks
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.24'
-
-      - name: Install Gitleaks Binary
-        run: |
-          go install github.com/zricethezav/gitleaks/v8@latest
-          echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+      - name: Gitleaks Installation
+        run: sudo apt install gitleaks -y
 
       # - name: Resolve Maven Dependencies
       #  run: |
