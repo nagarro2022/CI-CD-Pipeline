@@ -71,16 +71,8 @@ jobs:
 
       # Scan source code and dependencies
       - name: Trivy Filesystem Scan
-        run: |
-          trivy fs \
-            # --offline-scan \
-            # --scanners vuln,secret,misconfig \
-            # --severity HIGH,CRITICAL \
-            # --exit-code 1 \
-            --format json \
-            --output fs-report.json \
-            .
-
+        run: trivy fs --format table -o fs-report.json .
+        
       # Install Gitleaks
       - name: Install Gitleaks
         uses: actions/setup-go@v5
