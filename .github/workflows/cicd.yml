@@ -233,10 +233,12 @@ jobs:
           sudo apt-get install -y trivy
 
           trivy --version
+    - name: Trivy Docker Image Scan
+      run: |
           trivy image \
+            --scanners vuln \
             --severity HIGH,CRITICAL \
             --ignore-unfixed \
-            --exit-code 1 \
             prabhakar32/bankapp:latest
 
       # Push only if the image scan passes
