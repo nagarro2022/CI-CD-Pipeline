@@ -215,12 +215,29 @@ jobs:
 
       # Scan the Docker image for vulnerabilities
     - name: Trivy Docker Image Scan
-      uses: aquasecurity/trivy-action@0.28.0
-      with:
-          image-ref: prabhakar32/bankapp:latest
-          format: table
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
+      run: |
+          sudo apt-get update
+          sudo apt-get install -y wget gnupg lsb-release
+
+          sudo mkdir -p -m 755 /etc/apt/keyrings
+
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | \
+            sudo gpg --dearmor --yes -o /etc/apt/keyrings/trivy.gpg
+
+          sudo chmod 644 /etc/apt/keyrings/trivy.gpg
+
+          echo "deb [signed-by=/etc/apt/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | \
+            sudo tee /etc/apt/sources.list.d/trivy.list
+
+          sudo apt-get update
+          sudo apt-get install -y trivy
+
+          trivy --version
+          trivy image \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            prabhakar32/bankapp:latest
 
       # Push only if the image scan passes
     - name: Push Docker Image
