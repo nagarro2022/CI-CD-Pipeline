@@ -234,13 +234,18 @@ jobs:
           sudo apt-get install -y trivy
 
           trivy --version
-    - name: Trivy Docker Image Scan
+    
+    - name: Trivy Image Scan
+      env:
+        TMPDIR: /home/ubuntu/trivy-tmp
       run: |
-          trivy image \
-            --scanners vuln \
-            --severity HIGH,CRITICAL \
-            --ignore-unfixed \
-            prabhakar32/bankapp:latest
+        trivy image \
+        --scanners vuln \
+        --severity HIGH,CRITICAL \
+        --ignore-unfixed \
+        --exit-code 1 \
+        prabhakar32/bankapp:latest
+
 
       # Push only if the image scan passes
     - name: Push Docker Image
