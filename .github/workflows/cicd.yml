@@ -215,6 +215,7 @@ jobs:
           push: false
           load: true
           tags: prabhakar32/bankapp:latest
+          cache-dir: /var/tmp/trivy-cache
 
     - name: Run Trivy vulnerability scanner
       uses: aquasecurity/trivy-action@v0.36.0
