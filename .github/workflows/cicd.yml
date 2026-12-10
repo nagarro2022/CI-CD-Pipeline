@@ -223,38 +223,6 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
 
-    #   # Scan the Docker image for vulnerabilities
-    # - name: Trivy Docker Image Scan
-    #   run: |
-    #       sudo apt-get update
-    #       sudo apt-get install -y wget gnupg lsb-release
-
-    #       sudo mkdir -p -m 755 /etc/apt/keyrings
-
-    #       wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | \
-    #         sudo gpg --dearmor --yes -o /etc/apt/keyrings/trivy.gpg
-
-    #       sudo chmod 644 /etc/apt/keyrings/trivy.gpg
-
-    #       echo "deb [signed-by=/etc/apt/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | \
-    #         sudo tee /etc/apt/sources.list.d/trivy.list
-
-    #       sudo apt-get update
-    #       sudo apt-get install -y trivy
-
-    #       trivy --version
-    
-    # - name: Trivy Image Scan
-    #   env:
-    #     TMPDIR: /home/ubuntu/trivy-tmp
-    #   run: |
-    #     trivy image \
-    #     --scanners vuln \
-    #     --severity HIGH,CRITICAL \
-    #     --ignore-unfixed \
-    #     --exit-code 1 \
-    #     prabhakar32/bankapp:latest
-
 
       # Push only if the image scan passes
     - name: Push Docker Image
