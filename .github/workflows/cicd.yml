@@ -207,6 +207,8 @@ jobs:
     # Build image locally without pushing
     - name: Build Docker Image
       uses: docker/build-push-action@v6
+      env:
+        TMPDIR: /var/tmp/trivy-tmp
       with:
           context: .
           file: ./Dockerfile
